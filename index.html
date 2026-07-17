@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Училница — Мени / Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@500;600;700&family=Bitter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalkboard:#24372c;
+    --chalkboard-2:#182720;
+    --chalk:#f4efe0;
+    --paper:#fbf6e9;
+    --paper-2:#f5efdd;
+    --paper-line:rgba(76,58,41,.13);
+    --wood:#5b3a29;
+    --wood-2:#3f2818;
+    --chalk-yellow:#e8c468;
+    --pen-red:#a8453b;
+    --pencil:#746a55;
+    --ink:#2b2620;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Bitter', serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--chalk-yellow); color:var(--ink);}
+  a{color:inherit;}
+  :focus-visible{outline:2px dashed var(--chalk-yellow); outline-offset:3px;}
+
+  /* language toggle logic */
+  body[data-lang="mk"] .en{display:none;}
+  body[data-lang="en"] .mk{display:none;}
+
+  img,svg{display:block;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:6vh 6vw 8vh;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(255,255,255,.05), transparent 42%),
+      radial-gradient(circle at 82% 78%, rgba(255,255,255,.04), transparent 38%),
+      radial-gradient(circle at 60% 15%, rgba(255,255,255,.03), transparent 30%),
+      linear-gradient(150deg, var(--chalkboard), var(--chalkboard-2));
+    color:var(--chalk);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:14px;
+    border:10px solid var(--wood);
+    box-shadow: inset 0 0 0 3px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.35);
+    pointer-events:none;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; left:14px; right:14px; bottom:14px; height:38px;
+    background:linear-gradient(var(--wood-2), var(--wood));
+    box-shadow:0 8px 18px rgba(0,0,0,.35);
+  }
+
+  .lang-toggle{
+    position:absolute; top:34px; right:34px;
+    display:flex; gap:8px; z-index:5;
+  }
+  .lang-toggle button{
+    font-family:'Bitter', serif;
+    font-weight:600; font-size:.78rem; letter-spacing:.08em;
+    background:transparent;
+    border:1.5px solid rgba(244,239,224,.45);
+    color:var(--chalk);
+    padding:7px 14px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:.2s ease;
+  }
+  .lang-toggle button.active{
+    background:var(--chalk-yellow);
+    border-color:var(--chalk-yellow);
+    color:var(--chalkboard-2);
+  }
+  .lang-toggle button:hover{border-color:var(--chalk-yellow);}
+
+  .eyebrow{
+    font-family:'Caveat', cursive;
+    font-size:1.5rem;
+    color:var(--chalk-yellow);
+    letter-spacing:.03em;
+    margin:0 0 6px;
+  }
+  .chalk-title{
+    font-family:'Permanent Marker', cursive;
+    font-size:clamp(3.4rem, 12vw, 7.5rem);
+    line-height:1;
+    margin:0;
+    color:var(--chalk);
+    text-shadow:0 0 2px rgba(244,239,224,.25), 2px 2px 0 rgba(0,0,0,.18);
+    letter-spacing:.01em;
+  }
+  .doodle-underline{margin:10px auto 18px; width:min(420px, 70vw);}
+  .doodle-underline svg{width:100%; height:auto; overflow:visible;}
+  .doodle-underline path{
+    fill:none; stroke:var(--chalk); stroke-width:3; stroke-linecap:round;
+    opacity:.85;
+  }
+  .hero-sub{
+    font-family:'Caveat', cursive;
+    font-size:1.6rem;
+    max-width:520px;
+    margin:0 auto;
+    color:var(--paper-2);
+    line-height:1.35;
+  }
+
+  .scroll-cue{
+    position:relative; z-index:3;
+    margin-top:44px;
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Caveat', cursive; font-size:1.3rem;
+    color:var(--chalk-yellow);
+    text-decoration:none;
+    border:none; background:none;
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  .scroll-cue svg{width:20px; height:20px;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+  /* ---------- STICKY NAV ---------- */
+  .category-nav{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(var(--wood), var(--wood-2));
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .nav-track{
+    display:flex; gap:6px;
+    overflow-x:auto;
+    padding:12px 16px;
+    scrollbar-width:none;
+  }
+  .nav-track::-webkit-scrollbar{display:none;}
+  .nav-pill{
+    flex:0 0 auto;
+    display:flex; align-items:center; gap:6px;
+    text-decoration:none;
+    font-family:'Bitter', serif; font-weight:600; font-size:.82rem;
+    color:var(--chalk);
+    background:rgba(244,239,224,.08);
+    border:1.5px solid rgba(244,239,224,.28);
+    padding:8px 14px;
+    border-radius:20px;
+    white-space:nowrap;
+    transition:.18s ease;
+  }
+  .nav-pill:hover{background:rgba(244,239,224,.18);}
+  .nav-pill.active{
+    background:var(--chalk-yellow);
+    border-color:var(--chalk-yellow);
+    color:var(--wood-2);
+  }
+  .nav-pill svg{width:15px; height:15px; stroke:currentColor;}
+
+  /* ---------- MENU BODY ---------- */
+  main{
+    background:
+      repeating-linear-gradient(var(--paper) 0 39px, var(--paper-line) 39px 40px),
+      var(--paper);
+    padding:10px 0 10px;
+  }
+  .menu-category{
+    max-width:920px;
+    margin:0 auto;
+    padding:56px 7vw 20px;
+    scroll-margin-top:70px;
+    border-bottom:1px dashed rgba(43,38,32,.18);
+  }
+  .menu-category:last-of-type{border-bottom:none;}
+
+  .category-header{
+    display:flex; align-items:baseline; gap:16px;
+    margin-bottom:26px;
+  }
+  .period-badge{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:1.05rem;
+    color:var(--pen-red);
+    border:2px solid var(--pen-red);
+    border-radius:50%;
+    width:52px; height:52px;
+    display:flex; align-items:center; justify-content:center;
+    flex:0 0 auto;
+    transform:rotate(-4deg);
+  }
+  .period-badge span{display:block; text-align:center; line-height:1.05;}
+  .period-badge .num{font-size:1.5rem;}
+  .category-title{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:2.5rem;
+    margin:0;
+    color:var(--ink);
+    position:relative;
+  }
+
+  .item-list{
+    list-style:none;
+    margin:0; padding:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2px 40px;
+  }
+  .menu-item{
+    display:flex; align-items:baseline; gap:6px;
+    padding:9px 0;
+    border-bottom:1px dotted rgba(43,38,32,.22);
+  }
+  .item-name{
+    font-size:1.02rem;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .dots{
+    flex:1;
+    border-bottom:1px dotted var(--pencil);
+    transform:translateY(-4px);
+    min-width:8px;
+  }
+  .item-price{
+    font-weight:700;
+    font-size:.95rem;
+    color:var(--pen-red);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .menu-item:hover .item-name{
+    box-shadow:inset 0 -6px 0 -3px var(--chalk-yellow);
+  }
+
+  @media (max-width:640px){
+    .item-list{grid-template-columns:1fr;}
+    .category-title{font-size:2.1rem;}
+  }
+
+  /* ---------- VISIT US ---------- */
+  .visit-us{
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.04), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,.03), transparent 38%),
+      linear-gradient(160deg, var(--chalkboard), var(--chalkboard-2));
+    color:var(--chalk);
+    padding:70px 6vw 40px;
+  }
+  .visit-us::before{
+    content:"";
+    position:absolute; inset:12px;
+    border:9px solid var(--wood);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.25);
+    pointer-events:none;
+  }
+  .visit-inner{position:relative; max-width:980px; margin:0 auto;}
+
+  .visit-title{
+    text-align:center;
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:clamp(2.4rem,6vw,3.4rem);
+    color:var(--chalk);
+    margin:0 0 8px;
+  }
+  .visit-sub{
+    text-align:center;
+    font-family:'Bitter', serif;
+    font-size:.85rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--chalk-yellow);
+    margin:0 0 44px;
+  }
+
+  .pin-board{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:22px;
+    margin-bottom:44px;
+  }
+  @media (max-width:820px){.pin-board{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:480px){.pin-board{grid-template-columns:1fr;}}
+
+  .pin-card{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    padding:24px 18px 20px;
+    border-radius:2px;
+    box-shadow:0 10px 20px rgba(0,0,0,.28);
+    text-decoration:none;
+    display:flex; flex-direction:column; gap:8px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .pin-board .pin-card:nth-child(1){transform:rotate(-2.2deg);}
+  .pin-board .pin-card:nth-child(2){transform:rotate(1.6deg);}
+  .pin-board .pin-card:nth-child(3){transform:rotate(-1.4deg);}
+  .pin-board .pin-card:nth-child(4){transform:rotate(2deg);}
+  .pin-card:hover{transform:rotate(0deg) translateY(-4px); box-shadow:0 16px 26px rgba(0,0,0,.32);}
+  .pin-card::before{
+    content:"";
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #d96b5c, #a8453b);
+    box-shadow:0 3px 4px rgba(0,0,0,.4);
+  }
+  .pin-card .card-icon{width:26px; height:26px; stroke:var(--pen-red); fill:none; stroke-width:1.6;}
+  .pin-card .card-label{
+    font-family:'Bitter', serif; font-weight:700; font-size:.72rem;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--pencil);
+  }
+  .pin-card .card-value{font-family:'Caveat', cursive; font-weight:700; font-size:1.35rem; line-height:1.25;}
+
+  .schedule-card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:3px;
+    padding:26px 30px 30px;
+    box-shadow:0 12px 26px rgba(0,0,0,.3);
+    max-width:520px;
+    margin:0 auto;
+  }
+  .schedule-card h3{
+    font-family:'Caveat', cursive; font-weight:700; font-size:1.7rem;
+    margin:0 0 14px; text-align:center; color:var(--ink);
+  }
+  .schedule-table{width:100%; border-collapse:collapse;}
+  .schedule-table td{
+    padding:7px 4px;
+    border-bottom:1px dotted rgba(43,38,32,.22);
+    font-size:.92rem;
+  }
+  .schedule-table td:first-child{font-weight:500;}
+  .schedule-table td:last-child{text-align:right; font-weight:700; color:var(--pen-red); font-variant-numeric:tabular-nums;}
+  .schedule-table tr.today{background:rgba(232,196,104,.35);}
+  .schedule-table tr.today td{font-weight:700;}
+  .today-tag{
+    font-family:'Bitter'; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--pen-red); margin-left:6px;
+  }
+
+  .fine-print{
+    text-align:center;
+    font-size:.78rem;
+    color:rgba(244,239,224,.55);
+    margin:44px 0 6px;
+    letter-spacing:.02em;
+  }
+</style>
+</head>
+<body data-lang="mk">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="lang-toggle">
+      <button type="button" data-set-lang="mk" class="active">МК</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+
+    <div class="hero-content">
+      <p class="eyebrow"><span class="mk">Бар &amp; Кујна</span><span class="en">Bar &amp; Kitchen</span></p>
+      <h1 class="chalk-title">Училница</h1>
+      <div class="doodle-underline">
+        <svg viewBox="0 0 400 24" preserveAspectRatio="none">
+          <path d="M4 14 Q 60 2, 120 12 T 240 10 T 396 14"/>
+        </svg>
+      </div>
+      <p class="hero-sub">
+        <span class="mk">Класен распоред од вкусови — јадења, пијалаци и добро друштво, во срцето на Битола.</span>
+        <span class="en">A class schedule of flavours — food, drinks and good company, in the heart of Bitola.</span>
+      </p>
+    </div>
+
+    <a href="#menu" class="scroll-cue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+      <span class="mk">кон менито</span><span class="en">to the menu</span>
+    </a>
+  </header>
+
+  <!-- STICKY CATEGORY NAV -->
+  <nav class="category-nav">
+    <div class="nav-track" id="navTrack">
+      <a href="#coffee" class="nav-pill"><span class="mk">Кафиња</span><span class="en">Coffee</span></a>
+      <a href="#hot" class="nav-pill"><span class="mk">Топли напитоци</span><span class="en">Hot drinks</span></a>
+      <a href="#soft" class="nav-pill"><span class="mk">Безалкохолни</span><span class="en">Soft drinks</span></a>
+      <a href="#beer" class="nav-pill"><span class="mk">Пиво</span><span class="en">Beer</span></a>
+      <a href="#spirits" class="nav-pill"><span class="mk">Алкохолни пијалаци</span><span class="en">Spirits</span></a>
+      <a href="#wine" class="nav-pill"><span class="mk">Вино</span><span class="en">Wine</span></a>
+      <a href="#salads" class="nav-pill"><span class="mk">Салати</span><span class="en">Salads</span></a>
+      <a href="#grill" class="nav-pill"><span class="mk">Грил/Скара</span><span class="en">Grill</span></a>
+      <a href="#starters" class="nav-pill"><span class="mk">Предјадења</span><span class="en">Starters</span></a>
+      <a href="#soups" class="nav-pill"><span class="mk">Супи/Чорби</span><span class="en">Soups &amp; Stews</span></a>
+      <a href="#burgers" class="nav-pill"><span class="mk">Бургери</span><span class="en">Burgers</span></a>
+      <a href="#traditional" class="nav-pill"><span class="mk">Традиционална храна</span><span class="en">Traditional</span></a>
+      <a href="#extras" class="nav-pill"><span class="mk">Додатоци</span><span class="en">Extras</span></a>
+    </div>
+  </nav>
+
+  <main id="menu">
+
+    <!-- 01 COFFEE -->
+    <section class="menu-category" id="coffee">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">1</span></div>
+        <h2 class="category-title"><span class="mk">Кафиња</span><span class="en">Coffee</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Лате</span><span class="en">Latte</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Макијато вкус</span><span class="en">Flavoured Machiato</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Нескафе</span><span class="en">Nescafé</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Чешко</span><span class="en">Czech Coffee</span></span><span class="dots"></span><span class="item-price">70 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Фредо еспресо</span><span class="en">Freddo Espresso</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Капучино</span><span class="en">Cappuccino</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Макијато</span><span class="en">Machiato</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Еспресо</span><span class="en">Espresso</span></span><span class="dots"></span><span class="item-price">70 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 02 HOT DRINKS -->
+    <section class="menu-category" id="hot">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">2</span></div>
+        <h2 class="category-title"><span class="mk">Топли напитоци</span><span class="en">Hot Drinks</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Чај</span><span class="en">Tea</span></span><span class="dots"></span><span class="item-price">70 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Какао</span><span class="en">Cocoa</span></span><span class="dots"></span><span class="item-price">70 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Топло чоколадо</span><span class="en">Hot Chocolate</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 03 SOFT DRINKS -->
+    <section class="menu-category" id="soft">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">3</span></div>
+        <h2 class="category-title"><span class="mk">Безалкохолни напитоци</span><span class="en">Soft Drinks</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Визиана 1л</span><span class="en">Viziana 1L</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Нес вкус</span><span class="en">Flavoured Nescafé</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Визиана 0,25</span><span class="en">Viziana 0.25L</span></span><span class="dots"></span><span class="item-price">70 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Ладен чај</span><span class="en">Ice Tea</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Севен ап</span><span class="en">7Up</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Газоза</span><span class="en">Gazoza</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Миринда</span><span class="en">Mirinda</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пепси</span><span class="en">Pepsi</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Монин лимонада</span><span class="en">Monin Lemonade</span></span><span class="dots"></span><span class="item-price">160 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Чаша вода 0,2</span><span class="en">Glass of Water 0.2L</span></span><span class="dots"></span><span class="item-price">20 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Добра вода актив</span><span class="en">Dobra Voda Active</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Роса</span><span class="en">Rosa</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Књаз Милош</span><span class="en">Knjaz Milos</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Цеден сок</span><span class="en">Fresh Juice</span></span><span class="dots"></span><span class="item-price">140 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Овошен сок</span><span class="en">Juice</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Цедевита</span><span class="en">Cedevita</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Спрајт</span><span class="en">Sprite</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Швепс</span><span class="en">Schweppes</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Фанта</span><span class="en">Fanta</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Кока Кола</span><span class="en">Coca Cola</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 04 BEER -->
+    <section class="menu-category" id="beer">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">4</span></div>
+        <h2 class="category-title"><span class="mk">Пиво</span><span class="en">Beer</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Точено големо</span><span class="en">Draft, Large</span></span><span class="dots"></span><span class="item-price">180 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Точено 0,33</span><span class="en">Draft 0.33L</span></span><span class="dots"></span><span class="item-price">160 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Карлсберг</span><span class="en">Carlsberg</span></span><span class="dots"></span><span class="item-price">150 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Туборг</span><span class="en">Tuborg</span></span><span class="dots"></span><span class="item-price">130 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Златен даб</span><span class="en">Zlaten Dab</span></span><span class="dots"></span><span class="item-price">120 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Хајнекен</span><span class="en">Heineken</span></span><span class="dots"></span><span class="item-price">130 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Скопско смут</span><span class="en">Skopsko Smooth</span></span><span class="dots"></span><span class="item-price">120 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Скопско</span><span class="en">Skopsko</span></span><span class="dots"></span><span class="item-price">120 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 05 SPIRITS -->
+    <section class="menu-category" id="spirits">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">5</span></div>
+        <h2 class="category-title"><span class="mk">Алкохолни Пијалаци</span><span class="en">Spirits</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Бовин класик</span><span class="en">Bovin Classic</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Вотка Ѓус</span><span class="en">Vodka Juice</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Јегер</span><span class="en">Jäger</span></span><span class="dots"></span><span class="item-price">110 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Џејмисон</span><span class="en">Jameson</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Шток</span><span class="en">Stock</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Узо</span><span class="en">Ouzo</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Текила</span><span class="en">Tequila</span></span><span class="dots"></span><span class="item-price">80 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Џин-тоник</span><span class="en">Gin Tonic</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Џин</span><span class="en">Gin</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Мартини</span><span class="en">Martini</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Смирноф</span><span class="en">Smirnoff</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пелинковац</span><span class="en">Pelinkovac</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Вињак</span><span class="en">Vinjak</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Коњак</span><span class="en">Brandy</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 06 WINE -->
+    <section class="menu-category" id="wine">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">6</span></div>
+        <h2 class="category-title"><span class="mk">Вино</span><span class="en">Wine</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Наливно вино</span><span class="en">Draft Wine</span></span><span class="dots"></span><span class="item-price">400 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Тиквеш 0,76</span><span class="en">Tikveš 0.76L</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Темјаника 0,187</span><span class="en">Temjanika 0.187L</span></span><span class="dots"></span><span class="item-price">210 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Александрија 0,187</span><span class="en">Aleksandrija 0.187L</span></span><span class="dots"></span><span class="item-price">210 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 07 SALADS -->
+    <section class="menu-category" id="salads">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">7</span></div>
+        <h2 class="category-title"><span class="mk">Салати</span><span class="en">Salads</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Таратор</span><span class="en">Tarator</span></span><span class="dots"></span><span class="item-price">150 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Витаминска салата</span><span class="en">Vitamin Salad</span></span><span class="dots"></span><span class="item-price">180 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Цезар салата</span><span class="en">Caesar Salad</span></span><span class="dots"></span><span class="item-price">260 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Домат/краставица/зелка</span><span class="en">Tomato/Cucumber/Cabbage</span></span><span class="dots"></span><span class="item-price">120 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Грчка салата</span><span class="en">Greek Salad</span></span><span class="dots"></span><span class="item-price">190 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Шопска салата</span><span class="en">Shopska Salad</span></span><span class="dots"></span><span class="item-price">190 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Мешана салата</span><span class="en">Mixed Salad</span></span><span class="dots"></span><span class="item-price">180 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 08 GRILL -->
+    <section class="menu-category" id="grill">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">8</span></div>
+        <h2 class="category-title"><span class="mk">Грил / Скара</span><span class="en">Grill</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Пилешки крилца</span><span class="en">Chicken Wings</span></span><span class="dots"></span><span class="item-price">250 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Џигер</span><span class="en">Grilled Liver</span></span><span class="dots"></span><span class="item-price">200 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Ребро во фурна</span><span class="en">Oven Baked Ribs</span></span><span class="dots"></span><span class="item-price">1.300 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Колбас</span><span class="en">Sausage</span></span><span class="dots"></span><span class="item-price">300 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Суџук</span><span class="en">Sudzuk</span></span><span class="dots"></span><span class="item-price">250 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пилешки ражнич</span><span class="en">Chicken Skewer</span></span><span class="dots"></span><span class="item-price">230 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Похован стек</span><span class="en">Breaded Chicken Breast</span></span><span class="dots"></span><span class="item-price">350 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Преклопено пилешко</span><span class="en">Filled Chicken Breast</span></span><span class="dots"></span><span class="item-price">330 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пилешки стек</span><span class="en">Chicken Breast</span></span><span class="dots"></span><span class="item-price">250 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Зељанче</span><span class="en">Burger with Cheese</span></span><span class="dots"></span><span class="item-price">290 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Плескавица XL</span><span class="en">Pleskavica XL</span></span><span class="dots"></span><span class="item-price">340 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Плескавица 150гр</span><span class="en">Pleskavica 150g</span></span><span class="dots"></span><span class="item-price">180 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Ајдучки кебап</span><span class="en">Ajducki Kebap</span></span><span class="dots"></span><span class="item-price">40 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Кебап</span><span class="en">Kebap</span></span><span class="dots"></span><span class="item-price">35 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 09 STARTERS -->
+    <section class="menu-category" id="starters">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">9</span></div>
+        <h2 class="category-title"><span class="mk">Предјадења</span><span class="en">Starters</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Биено сирење на скара</span><span class="en">Grilled Hard Cheese</span></span><span class="dots"></span><span class="item-price">170 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Биено сирење</span><span class="en">Hard Cheese</span></span><span class="dots"></span><span class="item-price">150 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Овчо сирење</span><span class="en">Sheep Cheese</span></span><span class="dots"></span><span class="item-price">150 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Помфрит со сирење</span><span class="en">Fries with Cheese</span></span><span class="dots"></span><span class="item-price">170 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Помфрит</span><span class="en">Fries</span></span><span class="dots"></span><span class="item-price">150 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Топла даска</span><span class="en">Breaded Board</span></span><span class="dots"></span><span class="item-price">850 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Похована зденка</span><span class="en">Breaded Soft Cheese</span></span><span class="dots"></span><span class="item-price">120 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Похована тиквица</span><span class="en">Breaded Zucchini</span></span><span class="dots"></span><span class="item-price">150 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Похован кашкавал</span><span class="en">Breaded Cheese</span></span><span class="dots"></span><span class="item-price">160 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пилешки прсти</span><span class="en">Chicken Strips</span></span><span class="dots"></span><span class="item-price">260 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 10 SOUPS -->
+    <section class="menu-category" id="soups">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">10</span></div>
+        <h2 class="category-title"><span class="mk">Супи / Чорби</span><span class="en">Soups &amp; Stews</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Омлет</span><span class="en">Omelette</span></span><span class="dots"></span><span class="item-price">230 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Шкембе чорба</span><span class="en">Tripe Stew</span></span><span class="dots"></span><span class="item-price">230 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Телешка чорба</span><span class="en">Veal Stew</span></span><span class="dots"></span><span class="item-price">230 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 11 BURGERS -->
+    <section class="menu-category" id="burgers">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">11</span></div>
+        <h2 class="category-title"><span class="mk">Бургери</span><span class="en">Burgers</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Чедар мелт</span><span class="en">Cheddar Melt</span></span><span class="dots"></span><span class="item-price">330 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Дабл бургер</span><span class="en">Double Burger</span></span><span class="dots"></span><span class="item-price">290 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Криспи чикен</span><span class="en">Crispy Chicken Burger</span></span><span class="dots"></span><span class="item-price">220 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Чикенбургер</span><span class="en">Chicken Burger</span></span><span class="dots"></span><span class="item-price">180 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Чизбургер</span><span class="en">Cheeseburger</span></span><span class="dots"></span><span class="item-price">210 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Хамбургер</span><span class="en">Hamburger</span></span><span class="dots"></span><span class="item-price">180 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 12 TRADITIONAL -->
+    <section class="menu-category" id="traditional">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">12</span></div>
+        <h2 class="category-title"><span class="mk">Традиционална храна</span><span class="en">Traditional Food</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Ослиќ</span><span class="en">Hake</span></span><span class="dots"></span><span class="item-price">200 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пастрмка</span><span class="en">Trout</span></span><span class="dots"></span><span class="item-price">1.200 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Сирење во фурна</span><span class="en">Baked Cheese</span></span><span class="dots"></span><span class="item-price">250 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Тавче гравче</span><span class="en">Baked Beans</span></span><span class="dots"></span><span class="item-price">200 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Царска тава</span><span class="en">King's Plate</span></span><span class="dots"></span><span class="item-price">350 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Кумановска плоча</span><span class="en">Kumanovo Plate</span></span><span class="dots"></span><span class="item-price">350 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Мезелк</span><span class="en">Mezelk</span></span><span class="dots"></span><span class="item-price">400 ден.</span></li>
+      </ul>
+    </section>
+
+    <!-- 13 EXTRAS -->
+    <section class="menu-category" id="extras">
+      <div class="category-header">
+        <div class="period-badge"><span class="num">13</span></div>
+        <h2 class="category-title"><span class="mk">Додатоци</span><span class="en">Extras</span></h2>
+      </div>
+      <ul class="item-list">
+        <li class="menu-item"><span class="item-name"><span class="mk">Макало</span><span class="en">Traditional Dip</span></span><span class="dots"></span><span class="item-price">90 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Гарнир</span><span class="en">Side Garnish</span></span><span class="dots"></span><span class="item-price">40 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Пиперка</span><span class="en">Pepper</span></span><span class="dots"></span><span class="item-price">30 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Нафора</span><span class="en">Grilled Bread with Cheese</span></span><span class="dots"></span><span class="item-price">100 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Лебче на скара</span><span class="en">Grilled Bread</span></span><span class="dots"></span><span class="item-price">40 ден.</span></li>
+        <li class="menu-item"><span class="item-name"><span class="mk">Лебче</span><span class="en">Bread</span></span><span class="dots"></span><span class="item-price">30 ден.</span></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- VISIT US -->
+  <footer class="visit-us" id="visit">
+    <div class="visit-inner">
+      <h2 class="visit-title"><span class="mk">Посетете нè</span><span class="en">Visit Us</span></h2>
+      <p class="visit-sub"><span class="mk">Училница · Битола</span><span class="en">Училница · Bitola</span></p>
+
+      <div class="pin-board">
+        <a class="pin-card" href="https://www.google.com/maps/search/?api=1&query=28CH%2BX7G+Bitola" target="_blank" rel="noopener">
+          <svg class="card-icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <span class="card-label"><span class="mk">Локација</span><span class="en">Location</span></span>
+          <span class="card-value">Григор Прличев, Битола</span>
+        </a>
+
+        <a class="pin-card" href="tel:+38971248042">
+          <svg class="card-icon" viewBox="0 0 24 24"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2.1 2A17 17 0 0 1 2 5.1 2 2 0 0 1 4 4z"/></svg>
+          <span class="card-label"><span class="mk">Телефон</span><span class="en">Phone</span></span>
+          <span class="card-value">071 248 042</span>
+        </a>
+
+        <a class="pin-card" href="https://www.instagram.com/ucilnica/" target="_blank" rel="noopener">
+          <svg class="card-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
+          <span class="card-label">Instagram</span>
+          <span class="card-value">@ucilnica</span>
+        </a>
+
+        <a class="pin-card" href="https://www.facebook.com/ucilnicabk" target="_blank" rel="noopener">
+          <svg class="card-icon" viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-4H14V6.6c0-1.15.32-1.94 1.98-1.94H17.5V1.14C17.2 1.1 16.17 1 15 1c-2.4 0-4 1.46-4 4.15V9H8v4h3v8h3z"/></svg>
+          <span class="card-label">Facebook</span>
+          <span class="card-value">Училница</span>
+        </a>
+      </div>
+
+      <div class="schedule-card">
+        <h3><span class="mk">Работно време</span><span class="en">Opening Hours</span></h3>
+        <table class="schedule-table" id="scheduleTable">
+          <tr data-day="1"><td><span class="mk">Понеделник</span><span class="en">Monday</span></td><td>08:00 – 00:00</td></tr>
+          <tr data-day="2"><td><span class="mk">Вторник</span><span class="en">Tuesday</span></td><td>08:00 – 00:00</td></tr>
+          <tr data-day="3"><td><span class="mk">Среда</span><span class="en">Wednesday</span></td><td>08:00 – 00:00</td></tr>
+          <tr data-day="4"><td><span class="mk">Четврток</span><span class="en">Thursday</span></td><td>08:00 – 00:00</td></tr>
+          <tr data-day="5"><td><span class="mk">Петок</span><span class="en">Friday</span></td><td>08:00 – 01:00</td></tr>
+          <tr data-day="6"><td><span class="mk">Сабота</span><span class="en">Saturday</span></td><td>08:00 – 01:00</td></tr>
+          <tr data-day="0"><td><span class="mk">Недела</span><span class="en">Sunday</span></td><td>10:00 – 00:00</td></tr>
+        </table>
+      </div>
+
+      <p class="fine-print"><span class="mk">© Училница, Битола — направено со љубов</span><span class="en">© Училница, Bitola — made with love</span></p>
+    </div>
+  </footer>
+
+<script>
+  // language toggle
+  var langButtons = document.querySelectorAll('.lang-toggle button');
+  langButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var lang = btn.getAttribute('data-set-lang');
+      document.body.setAttribute('data-lang', lang);
+      langButtons.forEach(function(b){ b.classList.toggle('active', b === btn); });
+    });
+  });
+
+  // active nav pill on scroll
+  var sections = document.querySelectorAll('.menu-category');
+  var navLinks = document.querySelectorAll('.nav-pill');
+  var navMap = {};
+  navLinks.forEach(function(l){ navMap[l.getAttribute('href').slice(1)] = l; });
+
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        navLinks.forEach(function(l){ l.classList.remove('active'); });
+        var link = navMap[entry.target.id];
+        if(link){
+          link.classList.add('active');
+          link.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+        }
+      }
+    });
+  }, {rootMargin:'-40% 0px -50% 0px', threshold:0});
+  sections.forEach(function(s){ observer.observe(s); });
+
+  // highlight today in schedule
+  var today = new Date().getDay(); // 0 = Sunday
+  var row = document.querySelector('.schedule-table tr[data-day="'+today+'"]');
+  if(row){
+    row.classList.add('today');
+    var tag = document.createElement('span');
+    tag.className = 'today-tag';
+    tag.innerHTML = '<span class="mk">денес</span><span class="en">today</span>';
+    row.querySelector('td').appendChild(tag);
+  }
+</script>
+</body>
+</html>
